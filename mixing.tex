@@ -1,0 +1,761 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[margin=1in,top=.95in,bottom=.97in,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,lmodern,microtype,xcolor,booktabs,fancyhdr,titlesec}
+\usepackage[pdfencoding=auto]{hyperref}
+\definecolor{ink}{HTML}{162E43}\definecolor{teal}{HTML}{066962}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal,pdftitle={Uniform mixing and Wilson area bounds in SU(2) lattice gauge theory}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{teal}Lattice gauge theory}
+\fancyhead[R]{\sffamily\small\color{ink}Uniform mixing and Wilson area bounds}
+\fancyfoot[R]{\sffamily\small\color{teal}\thepage}
+\renewcommand{\headrulewidth}{0.35pt}
+\titleformat{\section}{\sffamily\bfseries\Large\color{ink}}{}{0pt}{}
+\titlespacing*{\section}{0pt}{14pt}{6pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\emergencystretch=2em\raggedbottom
+\clubpenalty=5000\widowpenalty=5000\displaywidowpenalty=5000
+\titleformat{\subsection}{\sffamily\bfseries\large\color{teal}}{}{0pt}{}
+\titlespacing*{\subsection}{0pt}{10pt}{3pt}
+\begin{document}
+{\sffamily\color{ink}\bfseries\fontsize{22}{25}\selectfont
+Uniform mixing and Wilson area bounds\\in SU(2) lattice gauge theory\par}
+\vspace{4pt}
+{\small\sffamily\color{teal}Strong coupling at fixed lattice spacing\hfill 20 December 2026\par}
+\vspace{5pt}
+{\small\textbf{Abstract.}\enspace We prove a spectral gap of at least \(1/100\) for the heat-bath generator with rate one per free link in four-dimensional \(SU(2)\) lattice gauge theory. Wilson couplings can vary independently with absolute value at most \(11/20\). The Hilbert--Schmidt Poincar\'e constant is at most \(200/3\), uniformly in volume and under arbitrary link pinning. A four-variable conditional estimate suffices. We prove it using a weighted trace inequality on the four-ball, product distributions of tilted quaternions and a finite matrix test. We deduce spatial mixing and uniqueness of the Gibbs measure. A separate argument with dimension shifts at visited sites gives explicit area bounds for Wilson rectangles, valid whenever the temporal couplings are uniformly bounded in modulus by \(T<12/(6d-7)\) in dimension \(d\ge2\).\par}
+\section*{Scope and background}
+Write the Wilson density as the exponential of \(\sum_p t_p\,\mathrm{ReTr}(U_p)/2\) relative to product Haar measure. In four dimensions the estimate of \S1 applies to independently chosen real couplings with \(\sup_p|t_p|\le 11/20\). Appendix B allows arbitrary fixed link values and mixed boundary conditions. Its weighted energy estimate gives exponential covariance decay in the link graph, with rate \(0.044\), and uniqueness of the Gibbs measure.
+
+Appendix C gives a separate bound for fundamental Wilson rectangles. Its proof only restricts couplings on plaquettes involving the time direction. On a free box or in any infinite-volume Gibbs state, a rectangle of spatial length \(R\) and temporal length \(H\) satisfies
+\[
+ \left|\mu\left[\tfrac12\operatorname{Tr}U_{\partial(R\times H)}\right]\right|
+ \le (3.222)^{-RH}
+\]
+at the four-dimensional endpoint \(11/20\). The corresponding periodic estimate is \((2.2)^{-RH}\) for \(R\) at most half the spatial period and \(H\) at most the temporal period. For \(d\ge2\) the area estimate holds for some exponential base greater than one whenever the temporal couplings are uniformly bounded in modulus by \(T<12/(6d-7)\).
+
+For context, Shen, Zhu and Zhu~\cite{SZZ} establish functional inequalities, ergodicity and exponential decay in a strong-coupling regime. Their \(SU(N)\) convention gives \(t=N^2\beta\). In four dimensions at \(N=2\) their hypothesis becomes \(|t|<1/12\). A recent unrefereed deposit by Sonny~\cite{Sonny} reports an unrestricted gap through \(t=0.5325\) on large even tori and gives a spherical comparison by positive test functions. Our full-volume bound follows from a single conditional plaquette estimate, independently of the block comparisons and numerical claims in that deposit.
+
+The reduction of lattice gauge theory to spin systems on successive layers goes back to Durhuus and Fr\"ohlich~\cite{DF}. Cao, Nissim and Sheffield~\cite{CNS} give a dynamical approach in unitary and orthogonal group regimes and discuss earlier methods. The argument here starts from the conditional temporal layers of \(SU(2)\). A spherical moment identity replaces each departure of a path by a change of reference dimension, which controls repeated visits even when the spatial transports are frustrated.
+
+All results concern fixed lattice spacing. These estimates leave the continuum mass gap open.
+
+\textbf{Reproducibility.} With \texttt{tilt.py} present, run \texttt{strong.py}, \texttt{pin55.py}, \texttt{area.py}, \texttt{area\_ext.py} and \texttt{area\_periodic.py} with assertions enabled.
+\clearpage
+\section*{1. Result and reduction}
+
+Represent \(SU(2)\) by the unit quaternions, \(dx\) normalized Haar probability. Write \(W_p=\mathrm{Re}(U_p)=\frac12\mathrm{ReTr}(U_p)\) for the ordered product with the real part on the left taken in quaternion notation. For the law
+\[
+ d\mu\propto\exp\Big(\sum_p t_p W_p\Big)\prod_e dU_e,\qquad |t_p|\le T_0=\tfrac{11}{20},
+\]
+on any four-dimensional rectangular torus with each period at least three, or a finite free rectangular box, we prove
+\[
+ \boxed{\ \mathrm{Var}_\mu F\le\frac{200}3\sum_e\mu|\nabla_e F|^2\ } .       \tag{1}
+\]
+The metric is the unnormalized Hilbert--Schmidt metric \(\mathrm{ReTr}(X^*Y)\). All smooth \(F\) are allowed, with no invariance hypothesis. For constant coupling the convention is \(t_p=4\beta=\beta_W\). To include the single smaller even hypercube of side two one may enlarge the constant to \(2e^{528/5}/3\), by comparing the joint density to product Haar (at most 96 plaquettes). The bound concerns auxiliary stochastic dynamics at fixed lattice spacing and gives no continuum mass gap.
+
+The proof first bounds the heat-bath generator on a single square with four external fields. A local quadratic inequality then transfers to every volume by expanding the square of the global generator. Within one plaquette, the principal difficulty is the coupling between additive functions and their orthogonal complement. Subtracting the projection of the coupling vector onto the additive function leads to a four-dimensional matrix test. The entries depend only on the moduli of the external fields. The test is verified by finite interval arithmetic in \S\,6.
+
+For every edge \(i\) set \(D_i=I-\mathbb E_i\), where \(\mathbb E_i\) averages that edge conditional on the others. These are orthogonal projections. The four edges of a plaquette, conditional on everything else, have a product of linear-tilt priors and one interaction
+\[
+ d\pi\propto\exp\big(t\,\mathrm{Re}(x_1x_2x_3x_4)\big)
+                      \prod_{i=1}^4 e^{a_i\cdot x_i}\,dx_i,\qquad
+ 0\le t\le T_0,\qquad |a_i|\le5T_0 .                               \tag{2}
+\]
+Indeed two edges occur together in at most one plaquette, and each edge occurs in at most six. Inversions and the sign of \(t\) are absorbed by orthogonal coordinate changes. The description also allows fixed unit quaternions inserted between variables. We will prove for (2) that
+\[
+ \sum_{i=1}^4\|D_i f\|_2^2\ge k\,\mathrm{Var}_\pi f,\qquad k=.835 .         \tag{3}
+\]
+Here and below terminating decimals denote exact rationals.
+
+Put \(L=\sum_iD_i\) in the full system and \(L_p=\sum_{i\in p}D_i\). Then \(L_p^2\ge kL_p\) by (3) on every conditional fiber. When \(i,j\) have no common plaquette the updates commute by conditional independence, so \(D_iD_j\ge0\). If \(m_i\le6\) counts incident plaquettes,
+\[
+ L^2\ge\sum_p L_p^2+\sum_i(1-m_i)D_i
+       \ge [1-6(1-k)]L=\tfrac{1}{100}L .
+\]
+The kernel consists of constants because the density is positive and a function insensitive to every coordinate is constant under the equivalent product law. The spectral theorem gives \(\mathrm{Var}F\le100\sum_i\|D_iF\|_2^2\).
+
+The conditional one-edge law is proportional to \(e^{b\cdot x}\) on the unit \(S^3\). Its spherical gradient gap is at least three. We include the elementary one-site argument. In the polar angle \(\theta\) about the field axis, with \(r=|b|\), the positive radial operator is \(D=-\partial_\theta^2-(2\cot\theta-r\sin\theta)\partial_\theta\). The nonconstant angular sectors add at least \(2/\sin^2\theta\). Differentiating a nonconstant radial eigenfunction gives the same eigenvalue for \(D+2/\sin^2\theta+r\cos\theta\). With \(h=\sin\theta\, e^{-cr\cos\theta}\),
+\[
+ \frac{(D+2/\sin^2\theta)h}{h}=3+(1-5c)r\cos\theta+c(1-c)r^2\sin^2\theta .
+\]
+Use \(c=1/5\) and \(2/5\) respectively. Substitution of \(h\) times the remaining quotient and integration by parts gives the lower bound three in both cases. The projected functions and the differentiated radial functions vanish at least linearly at the poles. This applies to all smooth functions by compact elliptic spectral decomposition. The Hilbert--Schmidt metric is twice the unit-sphere metric, giving (1).
+
+\section*{2. Conditional correlations}
+
+All expectations in \S\S\,2--5 concern the four-variable law (2), possibly with some variables fixed or integrated out. The maximal correlation between two disjoint sets of variables is the supremum of the absolute covariance over real functions of the respective sets with variance one. It equals the operator norm of conditional expectation between the centered spaces. A fixed variable is conditioned on an arbitrary specified value. An omitted variable is integrated out.
+
+Write \(\alpha_i=|a_i|\), ordering the labels so \(\alpha_1\le\cdots\le\alpha_4\) without requiring the product in (2) to be in this order. Introduce the modified Bessel ratios
+\[
+ F(x)=\frac{I_2(x)}{x I_1(x)},\qquad R_1(x)=xF(x),\qquad F(0)=\tfrac14.
+\]
+The function \(F\) decreases, and \(R_1\) increases, as shown below. The following quantities use upper bounds for covariances and errors established in \S\S\,4--6. Let
+\[
+ V_0=.256,\qquad R_*=.541,\qquad
+ (\epsilon_1,\epsilon_2)=(.044,.026),\qquad
+ (\rho_1,\rho_2)=(.033,.026).
+\]
+With \(\phi(x)=2x/(1+\sqrt{1-4x})\), the smaller solution of \(z(1-z)=x\), set
+\[
+ \begin{aligned}
+ f_i&=F((\alpha_i-T_0)_+), &
+ U_i&=\phi(T_0^2 f_i V_0), &
+ z_i&=T_0\sqrt{f_i/(1-U_i)},\\
+ M_i&=R_1(\alpha_i), &
+ Y_{i,m}&=\sqrt{\frac{F((\alpha_i-R_*^m T_0)_+)}
+                                  {1-2T_0\epsilon_m}} \quad(m=1,2).
+ \end{aligned}
+\]
+Here \(U_i\) bounds a squared correlation. The remaining symbols in the next table bound correlations themselves. Define
+\[
+ \begin{aligned}
+ r&=\sqrt{\phi(T_0^2 f_1 f_2)},&
+ g&=.582\,z_1Y_{2,1},\\
+ b_{ij}&=z_i\left(M_j\sqrt{V_0/(1-2T_0\epsilon_1)}+\rho_1\right),&
+ p&=\sqrt{2U_1/(1-c_*)},\\
+ c_*&=z_1(R_*^2Y_{1,2}+\rho_2).
+ \end{aligned}
+\]
+For distinct labels \(i,j,k',l\) put
+\[
+ c_{ij}=\min\left\{
+ z_i(M_{k'}M_lY_{j,2}+\rho_2),\
+ z_j(M_{k'}M_lY_{i,2}+\rho_2)\right\}\le c_* .
+\]
+The constant \(c_*\) is less than \(1/3\). For the numerical test we may enlarge it by taking \(\alpha_1=0\) in its definition.
+
+
+\begin{center}\small\begin{tabular}{lrrrr}\toprule
+First set & Second set & Fixed & Omitted & Bound \\
+\midrule
+one & one & 2 & 0 & \(r\) \\
+\(i\) & two or three & 1 or 0 & 0 & \(\sqrt{U_i}\) \\
+one & one & 1 & 1 & \(g\) \\
+\(i\) & two & 0 & \(j\) & \(b_{ij}\) \\
+\(i\) & \(j\) & 0 & 2 & \(c_{ij}\) \\
+two & two & 0 & 0 & \(p\) \\
+\bottomrule\end{tabular}\end{center}
+
+The last line follows from the others. Given a centered function \(h\) of the first pair, project it onto the second pair as \(h'\). On that pair the sum of the two single-coordinate conditional variances of \(h'\), averaged over the conditioning variables, is at least \((1-c_*)\|h'\|^2\). Indeed the sum of the two centered coordinate projections has norm at most \(1+c_*\), by expanding the squared norm of a sum of two one-coordinate functions and using duality. Conditional on one variable of the second pair, the variance of \(h'\) in the other variable is at most \(U_1\) times the corresponding conditional variance of \(h\), by the second line. Thus \((1-c_*)\|h'\|^2\le2U_1\|h\|^2\), including interleaved opposite pairs.
+
+\section*{3. The one-plaquette estimate}
+
+Write \(P_S f=\mathbb E[f\mid x_S]\), \(P_{-i}=\mathbb E_i\), and always center \(f\). Decompose
+\(f=A+B,\ A=\sum_i h_i(x_i)\), with centered \(h_i\), and \(B\) orthogonal to all one-coordinate functions. The range defining \(A\) is closed since
+\(\|\sum h_i\|^2\ge(1-3c_*)\sum\|h_i\|^2\).
+Put \(D(f)=\sum_i\|D_i f\|^2\).
+
+\textbf{Higher component.} Let \(B_j=\sum_{|S|=j}\|P_SB\|^2\). Each pair projection \(P_{ij}B\) has zero conditional expectation on either of its coordinates. For two pairs sharing one coordinate, conditioning there and applying \(g\) bounds their inner product in modulus by \(g\) times their norms. Opposite pairs have bound \(p\). Each of the six pair projections has four neighbors of the first kind and one of the second. Hence
+\[
+ B_2^2=\big\langle B,\sum_{|S|=2} P_S B\big\rangle^2
+        \le \|B\|^2(1+4g+p)B_2 .
+\]
+Condition on each pair \(S\). The sum of the squared norms of the two three-variable projections containing \(S\), after subtraction of \(P_S B\), is bounded by \((1+r)(\|B\|^2-\|P_S B\|^2)\), by the same two-projection bound as in \S\,2. Adding back the means and summing yields \(3 B_3\le 6(1+r)\|B\|^2+(1-r)B_2\). Thus
+\[
+ D(B)-k\|B\|^2\ge H\|B\|^2,\qquad
+ H=4-k-2(1+r)-(1-r)(1+4g+p)/3>0.
+\]
+
+\textbf{Additive component and cross term.} By scaling assume \(\sum_i\|h_i\|^2=1\) when \(A\ne0\). Set \(x_i'=\|h_i\|\) and write
+\[
+ v_i=P_{-i}h_i,\quad V=\sum_i v_i,\quad
+ T=\sum_i\|v_i\|^2\le\sum_iU_i(x_i')^2,\qquad
+ q=\|A\|^2-1\le2\sum_{i<j} c_{ij}x_i'x_j'.
+\]
+Then \(D(A)=1-T\), \(D(A,B)=-\langle V,B\rangle\), and \(\langle A,V\rangle=T+q\). For \(i\ne j\), condition on the complementary pair \(S\). The conditional means \(P_S v_i=P_Sh_i\) have norm at most \(b_{ij}x_i'\). The residuals depend separately on \(x_j,x_i\) at fixed \(S\) and have conditional correlation at most \(r\). Applying \(2xy\le x^2+y^2\) to both parts gives
+\[
+ 2\langle v_i,v_j\rangle
+ \le r(\|v_i\|^2+\|v_j\|^2)
+     +(1-r)\big(b_{ij}^2(x_i')^2+b_{ji}^2(x_j')^2\big).
+\]
+Subtract the projection of \(V\) onto \(A\) before testing against \(B\). We obtain
+\[
+ \begin{aligned}
+ |\langle V,B\rangle|^2&\le X\|B\|^2,\\
+ X&=(1+3r)T+(1-r)\sum_i\sum_{j\ne i}b_{ij}^2(x_i')^2
+          -\frac{(T+q)^2}{1+q}.
+ \end{aligned}
+\]
+It suffices that \([1-T-k(1+q)]H-X\) be positive. Take \(d=.115\) and use
+\[
+ \frac{(T+q)^2}{1+q}\ge 2d(T+q)-d^2(1+q).
+\]
+Since \(kH-2d+d^2>0\), a lower bound for the required determinant is \((x')^\top Jx'\), with
+\[
+ \begin{aligned}
+ J_{ii}&=H(1-k)-d^2-(H+1+3r-2d)U_i-(1-r)\sum_{j\ne i}b_{ij}^2,\\
+ J_{ij}&=-(kH-2d+d^2)c_{ij}\qquad(i\ne j).
+ \end{aligned}                                                           \tag{4}
+\]
+Section 6 checks \(H>0\), the sign condition and a strictly positive lower bound on the quadratic form for nonnegative \(x'\) of norm one. Since \(X\) is an upper bound on a squared norm and is nonnegative by construction, completing the square gives (3). The case \(A=0\) follows directly from the estimate for \(B\).
+
+\section*{4. Extension of a conditional average inside the sphere}
+
+Label the singleton \(X\), the second group \(Y\), and the omitted variables \(Z\). Any fixed coordinates have already been absorbed as constants in the product. We may write the interaction as \(t\,x\cdot W(Y,Z)\) where \(W\) is another unit quaternion formed by the other factors, possibly inverted and in reverse order. The prior laws are independent linear tilts. For \(|x|\le1\) use the same exponential weight to define the conditional law \(\mathbb P_x\) of \(Y,Z\). Set
+\[
+ H(x)=\mathbb E_x G(Y),\qquad m_x(Y)=\mathbb E_x[W\mid Y] .
+\]
+Take \(G\) centered and of unit variance in the boundary joint law. Suppose uniformly throughout the ball that
+\[
+ \sup_{|v|=1}\mathrm{Var}_x(v\cdot m_x(Y))\le \sigma^2.                   
+\]
+Differentiation of the normalized expectation and Cauchy--Schwarz give
+\[
+ |\nabla H(x)|^2\le t^2 \sigma^2\,\mathbb E_x G^2.
+\]
+Differentiation is justified first for bounded \(G\), which suffice by density. For each fixed \(Y,Z\), the \(X\) field \(a_i+tW\) has norm at most 3.3. Apply the weighted four-ball trace inequality of Appendix A to \(H\) with this field, and integrate over the priors of \(Y,Z\), using the joint boundary normalization. The interior factor \(\mathbb E_x G^2\) then cancels its own conditional denominator against the integrated weight. The ratio of each resulting interior integral to the corresponding boundary integral is exactly
+\[
+ \frac{\int_B\exp(b\cdot x)\,dx}{\int_{\partial B}\exp(b\cdot x)\,dS}
+   =F(|b|),\qquad b=a_i+tW .
+\]
+One can integrate in radius using the series for the boundary average \(2I_1(|b|)/|b|\). This ratio is at most \(f_i\) since \(|b|\ge(\alpha_i-T_0)_+\). It follows that
+\[
+ \mathbb E\mathrm{Var}(H(X)\mid Y,Z)\le T_0^2 f_i\sigma^2.
+\]
+If \(R\) is the maximal correlation between \(X\) and the full remaining group \(Y,Z\), then
+\[
+ (1-R^2)\,\mathrm{Var}(H(X))\le T_0^2 f_i\sigma^2 .                 \tag{5}
+\]
+Without omissions take the supremum over \(G\) to get \(R^2(1-R^2)\le T_0^2 f_i\sigma^2\). For fixed \(X\), the conditional density of the remaining group dominates \(e^{-4T_0}\) times its marginal density by direct comparison with the prior. Conditional variances therefore give \(R^2\le1-e^{-4T_0}<.9\), which excludes the large root when \(\sigma^2\le V_0\). With omissions, the eventual bound \(R^2\le U_i\) will give \(z_i\sigma\) as an upper bound on the required correlation.
+
+\section*{5. The averaged tilt kernels}
+
+A quaternion with prior density proportional to \(e^{a\cdot x}\) is a fixed unit quaternion times an independent variable with central density \(e^{|a|\mathrm{Re}x}/Z(|a|)\). Here \(Z(d)=2I_1(d)/d\), with the value one at zero. At zero amplitude the axis can be chosen arbitrarily. Inverses preserve this central law. Deterministic factors may be commuted past central random factors by conjugation. Thus without omissions \(W\) has the law of a fixed rotation of a product of independent central variables. Conditional on \(Y\), the same statement holds using only the omitted factors, with the fixed quaternion now denoted \(y=y(Y)\). Under the prior of \(Y\), this \(y\) itself has the rotated product law for the retained factors. In moving an omitted central factor past a retained one, condition on all retained factors first. This explains why the description applies also when the two types of factors interleave.
+
+For a product of \(m\) independent central factors with individual amplitudes \(a_j\in[0,5T_0]\), rotated to axis \(y\in S^3\), denote its moment generating function at \(h\in B\), \(|h|\le T_0\), by
+\[
+ K_m(s,w),\qquad s=h\cdot y,\quad w=|h|^2,\qquad L_m=\log K_m .
+\]
+The covariance of the rotated product tilted by \(h\) is its log Hessian in the four Cartesian components of \(h\). If \(m\) variables were omitted, take \(h=tx\) and the corresponding kernel. The law of \(Y\) under \(\mathbb P_x\) is its prior reweighted by \(K_m(s,w)\), and
+\[
+ m_x(Y)=\nabla_h L_m=(L_m)_s y+2(L_m)_w h.                                \tag{6}
+\]
+
+For a product of \(m\) central factors put
+\[
+ P_n=\prod_{j=1}^m R_n(a_j),\qquad R_n(a)=I_{n+1}(a)/I_1(a),
+ \qquad M=P_1,\qquad \gamma=(1-P_2)/4-(M^2-P_2)/2.
+\]
+Here \(a_j\) denotes an individual amplitude in that product. The amplitudes can vanish, in which case \(R_n(0)=0\) for \(n\ge1\), and \(R_0(0)=1\).
+
+\textbf{Kernel bounds.} A single factor tilted by any field of norm at most \(T_0\) has covariance at most \(F((a-T_0)_+)I\), by the trace inequality on linear functions. When \(m=2,3\) the Cartesian log Hessian of the generating function is bounded above by \(V_0 I\). For \(m=1,2\) we also use
+\[
+ \left|(L_m)_s-M\right|\le\epsilon_m,\qquad
+ \left|\nabla_hL_m-My-\gamma h\right|\le\rho_m .                      \tag{7}
+\]
+Finally \(R_1(a)\le R_*\) and \(a F((a-T_0)_+)\le .582\). Section 6 proves all finite bounds.
+
+\textbf{No omissions.} If \(X=i\) and \(Y=j\), the singleton covariance gives \(\sigma^2=f_j\), so (5) gives the bound \(r\). If \(Y\) has two or three factors use \(\sigma^2=V_0\), obtaining \(\sqrt{U_i}\).
+
+\textbf{One or two omissions.} At fixed \(h\), the multiplier \(K_m\) differs from the linear tilt \(\exp(Mh\cdot y)\) by an exponent of oscillation at most \(2T_0\epsilon_m\), since \(s\) varies over an interval of length at most \(2T_0\). Comparing densities and using the old mean as a trial centering constant increases variances by at most
+\(e^{2T_0\epsilon_m}\le(1-2T_0\epsilon_m)^{-1}\).
+If only one factor \(j\) is retained in \(Y\), the linearly reweighted law is a tilted sphere with field modulus at least \((\alpha_j-R_*^mT_0)_+\) and at most \(3.3\). Thus the standard deviation of every unit chord-Lipschitz function of \(y\) after reweighting by \(K_m\) is at most \(Y_{j,m}\), by Appendix A. With two retained factors, the standard deviation of a unit linear form is at most \(\sqrt{V_0/(1-2T_0\epsilon_m)}\) by the two-factor Hessian bound. In the latter application \(|Mh|\le T_0\).
+
+In (6) subtract the constant \(\gamma h\) and use (7) in the triangle inequality for centered \(L^2\). The norm of the centered error is bounded by its uncentered norm. With one omission \(j\) and two retained factors this gives
+\(\sigma=M_j\sqrt{V_0/(1-2T_0\epsilon_1)}+\rho_1\), and hence \(b_{ij}\) by (5). With two omissions \(k',l\) and one retained factor \(j\) it gives
+\(\sigma=M_{k'}M_lY_{j,2}+\rho_2\). Interchanging \(i,j\) and taking the smaller bound gives \(c_{ij}\).
+
+\textbf{One fixed factor and one omission.} Here \(m=1\), and the omitted amplitude is \(a\). We use the explicit formula
+\[
+ K_1=Z(|ay+h|)/Z(a),\qquad \nabla_h L_1=F(|ay+h|)(ay+h).
+\]
+The map \(y\mapsto\nabla_hL_1\) on the sphere has chord Lipschitz constant at most \(a F((a-T_0)_+)\). In fact the radial map \(x\mapsto F(|x|)x\) changes radii \(v\) to \(R_1(v)\), whose derivative is a variance and is bounded above by \(F(v)\) since \(F\) decreases. When both endpoint radii are at least \(v_0\), write squared distance as the squared difference of radii plus twice their product times one minus the cosine of the angle. Each part increases by at most a factor \(F(v_0)^2\), also by continuity for zero radii. Apply this with \(v_0=(a-T_0)_+\). It follows that \(\sigma\le .582 Y_{j,1}\) for one retained \(j\). Take the smaller index of the two unfixed, unomitted factors as \(i\) and the larger as \(j\). Then \(z_i\le z_1\) and \(Y_{j,1}\le Y_{2,1}\), giving \(g\). This completes \S\,2.
+
+\section*{6. Finite certificate}
+
+The companion program strong.py, with the shared routines in tilt.py, uses only standard Python integer and rational operations in its comparisons. Floating-point conversions serve only for display. Run with both files in one directory and assertions enabled.
+
+\centerline{\texttt{python3 strong.py}}
+
+\textbf{Single-factor functions.} Write
+\[
+ \begin{gathered}I_n(a)=\sum_{j\ge0}\frac{(a/2)^{n+2j}}{j!(n+j)!},
+ \qquad A_n(w)=\sum_{j\ge0}\frac{w^j(n+1)!}{4^j j!(n+1+j)!},\\
+ \qquad R_n(a)=\frac{I_{n+1}(a)}{I_1(a)}
+  =\frac{(a/2)^n A_n(a^2)}{(n+1)!\,A_0(a^2)} .\end{gathered}
+\]
+At zero all ratios are continued by their series. In particular \(F(a)=A_1(a^2)/(4A_0(a^2))\) is decreasing since the corresponding coefficient ratios \(1/[2(j+2)]\) decrease. This follows directly by pairing indices in the derivative of the quotient. For \(n\ge1\), \(0\le R_n(a)\le R_1(a)^n\). Indeed \(I_{j+1}(a)/I_j(a)\) for \(j\ge1\) is the mean of \(z\) under density proportional to \(e^{az}(1-z^2)^{j-1/2}\) on \([-1,1]\), by integrating the power series and taking the logarithmic derivative. Increasing \(j\) multiplies the \(|z|\)-density by a decreasing function of \(|z|\) while the conditional mean \(|z|\tanh(a|z|)\) is increasing. Thus these successive ratios decrease. Also the derivative of the first mean with respect to its field is the variance, so the first ratio is increasing.
+
+For \(A_n(w)\) with \(w\le12\) use the nested factors \(w/[4j(n+1+j)]\) for \(j=1,\ldots,15\), with the remaining bracket bounded by \([1,1.02]\) by a geometric series. The program divides \([0,5T_0]\) into 550 intervals of width \(1/200\). On each it bounds \(R_1(a)\), \(a F((a-T_0)_+)\), and
+\[
+ \left|a(F(|ay+h|)-F(a))\right|
+ \le a\max\{F((a-T_0)_+)-F(a),F(a)-F(a+T_0)\}.
+\]
+The same pass stores the ratios
+\[
+ \frac{R_n(a)}{R_1(a)^n}
+ = \frac{2^n}{(n+1)!}\frac{A_n(a^2)A_0(a^2)^{n-1}}{A_1(a^2)^n}
+\]
+for \(n=2,3\), including the continuous values at zero.
+
+To enclose the vector error in (7) at \(m=1\) write \(d'=|ay+h|\), \(u=F(d')-F(a)\), \(\beta=F(a)-\gamma\), \(v=u+\beta\). Here \(P_2=1-4F(a)\) by the Bessel recurrence or the defining series. Split \(d'\) into intervals of width \(1/200\) with lower endpoints from \((a_{\min}-T_0)_+\) to \(a_{\min}+T_0\). This covers the required range even at the upper endpoint \(a_{\max}\). The error vector is \(uay+vh\) and its squared norm has two forms
+\[
+ \begin{aligned}
+ u^2a^2+uv((d')^2-a^2)+v\beta w
+   &=(ud'+\beta(d'-a))^2+v\beta\big(w-(d'-a)^2\big) .
+ \end{aligned}
+\]
+Use \(0\le w\le T_0^2\) in the first and \(0\le w-(d'-a)^2\le T_0^2-(d'-a)^2\) in the second. The smaller of the two upper bounds suffices.
+
+\textbf{Product formula.} Write \(P_n=\prod_{j=1}^m R_n(a_j)\), so \(P_0=1,\ M=P_1\). Using the Chebyshev polynomials \(U_n\) of Appendix A,
+\[
+ K_m(s,w)=\sum_{n\ge0}(n+1)\frac{2I_{n+1}(\sqrt w)}{\sqrt w}
+             P_n U_n(s/\sqrt w).
+\]
+For clarity, \(U_n(\mathrm{Re}\,U)\) is the character of the degree \(n\) symmetric power of the two-dimensional defining representation. The diagonal phases give the sine quotient. This representation is irreducible since its distinct weight lines are linked consecutively by the raising and lowering matrices in the complexified Lie algebra. Hence a conjugation-invariant average is scalar. Its trace for one central factor is \((n+1) R_n(a)\), since the axial integral uses \((2/\pi)\sin^2\theta\,d\theta\) and integration of the sine product gives \(I_n(a)-I_{n+2}(a)=2(n+1)I_{n+1}(a)/a\) before normalization. These same coefficients expand the exponential in the orthonormal \(U_n\) basis, by ordinary Fourier expansion of \(e^{a\cos\theta}\). Multiplying the scalar averages proves the displayed formula.
+
+Expanding \(U_n\) and \(I_{n+1}\) gives terms indexed by \(n,j\ge0,\ 0\le l\le\lfloor n/2\rfloor\),
+\[
+ P_n\,\frac{(-1)^l(n+1)\binom{n-l}{l}}{4^{j+l}j!(n+1+j)!}
+                     s^{n-2l}w^{j+l}.                                    \tag{8}
+\]
+Keep degrees \(q=n+2j\le16\). The discarded terms and all partial derivatives of total order at most two in \(s,w\) are bounded by \(2\cdot10^{-8}\). The monomials contribute at most \(T_0^q\), with derivatives costing at most another \(16q^2\) by using the absolute endpoints. Use
+\[
+ \sum_l4^{-l}\binom{n-l}{l}\le(5/4)^n,\qquad
+ \frac{n+1}{j!(n+1+j)!}
+       \le\frac{2^{q+1}}{q!},\qquad
+ \sum_j4^{-j}\le4/3.
+\]
+The resulting majorant \(48q^2(5T_0/2)^q/q!\) for \(q\ge17\) has consecutive ratio below \(1/10\) and total less than \(2\cdot10^{-8}\).
+
+\textbf{Interval implementation.} All interval endpoints in numerical evaluation are integer multiples of \(10^{-14}\). Multiplication uses all four endpoint products with floor and ceiling division. Division uses the monotone endpoints for a positive denominator, checked explicitly. Square roots use the integer square root at both endpoints with one extra unit added at the right endpoint. In tilt.py the routines terms and tensor evaluate (8) without \(P_n\) and its first and second partial derivatives. In strong.py the function coeff uses \(0\le P_n\le M^n\) for \(n\ge4\). For \(n=2,3\) take the interval hull of the one-factor ratios \(R_n/R_1^n\) over all single-factor boxes whose upper bound for \(R_1\), multiplied by \(R_*^{m-1}\), reaches the lower endpoint of the current \(M\)-interval. Every actual constituent box meets this condition. Raise the hull to power \(m\) and multiply by \(M^n\). An empty hull excludes the current interval.
+
+For \(m=2\) divide \([0,R_*^m]\times[-T_0,T_0]\times[0,T_0^2]\) for \((M,s,w)\) uniformly into \(240\times40\times10\) boxes. For \(m=3\) use \(160\times24\times6\). Skip boxes whose lower bound on \(s^2\) exceeds the upper bound on \(w\). Add the symmetric tail enclosure before converting the derivatives of \(K_m\) to those of \(L_m\). Let \(u=(K_s-M K)/K\) and \(v=2L_w-\gamma\), suppressing the subscript \(m\). The squared vector error in (7) is \(u^2+wv^2+2suv\).
+
+For a unit direction \(e\), put \(x=|e\cdot h|\le T_0\), \(z=|e\cdot y|\le1\). The directional Hessian is at most
+\[
+ 2L_w+4A x^2+4B xz+C z^2,\qquad
+ A=\sup L_{ww},\quad B=\sup |L_{sw}|,\quad C=\sup L_{ss},
+\]
+where suprema can be replaced by interval upper bounds. Bound the quadratic part by
+\[
+ 4T_0^2\max(0,A)+\max_{0\le z\le1}(4T_0 Bz+Cz^2).
+\]
+Also use \(4T_0^2\max(0,A-B^2/C)\) when \(C<0\) and \(\max(0,C-B^2/A)\) when \(A<0\), by completing a square. The smaller of all available upper bounds suffices. When evaluating the one-dimensional maximum we use its vertex if \(-C>2T_0B\), and the right endpoint otherwise. The finite checks give the following strict bounds.
+
+
+\begin{center}\small\begin{tabular}{lrrr}\toprule
+Factors & Log Hessian & Slope error & Vector error \\
+\midrule
+1 & .256 & .044 & .033 \\
+2 & .256 & .026 & .026 \\
+3 & .256 & unused & unused \\
+\bottomrule\end{tabular}\end{center}
+
+\textbf{Matrix test.} Divide \([0,5T_0]\) into 24 equal closed intervals. The sorted list of four external amplitudes gives \(\binom{27}{4}=17550\) possible lists of indices with repetitions. In \S\,2 evaluate \(f_i,Y_{i,m},U_i,z_i\) at the left endpoints, and \(M_i\) at the right endpoints, rounding upward. Use \(\alpha_1=0\) for \(c_*\) throughout. Construct upper bounds for all the correlations from these data. These are legitimate choices in \S\S\,2--3, even when increased by rounding. For each list construct \(H\) and \(J\) from the resulting bounds, checking \(H>0\) and \(kH-2d+d^2>0\). Round the upper triangular entries of \(J-10^{-5}I\) downwards and use symmetry for the other triangle. The program checks positive definiteness of this integer matrix after scaling by \(10^{14}\). In each elimination step with pivot \(p\), update the remaining entries by
+\[
+ a'_{ij}=\frac{p\,a_{ij}-a_{ki}a_{kj}}{p_{\rm old}},
+\]
+where \(k\) is the pivot index and the initial previous pivot is one. Divisibility and strict positivity of every pivot are checked. This is a positive rescaling of Schur complementation. All lists pass. The vector \(x'\) has nonnegative entries, so downward entrywise rounding gives a lower bound on the quadratic form evaluated there. We have therefore proved (4) has quadratic form at least \(10^{-5}\) on the needed part of the unit sphere. This completes (3) and (1).
+
+
+\section*{Appendix A. A weighted trace inequality on the four-ball}
+
+Let \(B\subset\mathbb R^4\) be the unit ball, \(S=\partial B\), with ordinary volume and area. Put \(w(x)=\exp(b\cdot x)\), \(|b|\le 4\), and let \(f=F|_S\). We claim
+\[
+ \inf_{c\in\mathbb R}\int_S (f-c)^2 w\,dS
+       \le \int_B |\nabla F|^2 w\,dx .                                      \tag{A.1}
+\]
+The constant is sharp. A linear function in a direction perpendicular to \(b\) gives equality by Green's formula. For every function of Euclidean chord Lipschitz seminorm at most one, the extension \(\inf_{y\in S}[f(y)+|x-y|]\) is of the same class. Thus for the normalized law \(\nu_b=w\,dS/\int_S w\,dS\),
+\[
+ \mathrm{Var}_{\nu_b} f\le\frac{\int_B w\,dx}{\int_S w\,dS}\le\frac14 .
+\]
+In the last estimate the spherical average of \(w(r\theta)\) is nondecreasing in \(r\), by pairing opposite points. This also yields the uniform \(1/4\) covariance bound for two unit chord-Lipschitz functions by Cauchy--Schwarz. A further density change by an exponent of oscillation \(A\) replaces \(1/4\) by \(e^A/4\).
+
+\textbf{Proof.}
+
+It suffices to show that
+\[
+ {\cal Q}(F)=\int_B|\nabla F|^2 w-\int_S F^2w
+\]
+has negative index at most one. Constants form a strictly negative line. Every function of weighted trace mean zero is \({\cal Q}\)-orthogonal to that line, and one subtracts the trace mean to deduce (A.1). Smooth functions suffice by approximation, including uniform smooth approximation of a globally Lipschitz extension by convolution for the stated application.
+
+Write \(x=(z,\eta)\in\mathbb R\times\mathbb R^3\) with \(b\cdot x=2tz\), \(0\le t\le2\). The parts constant and mean-zero in the angle of \(\eta\) are orthogonal for both forms. On the second part expand in angular harmonics of degree \(\ell\ge1\) on \(S^2\). For the coefficient \(u(z,r)\), \(r=|\eta|\), the interior energy contains \(\ell(\ell+1)u^2/r^2\ge2u^2/r^2\). The function \(r\) solves
+\[
+ -r^{-2}e^{-2tz}\operatorname{div}_{z,r}(r^2 e^{2tz}\nabla_{z,r}r)
+       +2r^{-2} r=0,\qquad \partial_n r=r\quad (z^2+r^2=1).
+\]
+After substituting \(u=rv\) and integrating by parts, the energy minus its trace term is at least
+\[
+ \int_{z^2+r^2<1,r>0} r^4e^{2tz}|\nabla v|^2\,dz\,dr\ge0.
+\] Smooth coefficients vanish at least linearly at \(r=0\).
+
+In the axially symmetric part put \(G=e^{tz}F\). Direct integration by parts gives
+\[
+ {\cal Q}(F)=\int_B(|\nabla G|^2+t^2G^2)-\int_S(1+t z)G^2 .
+\]
+For each boundary trace use its unique minimizing interior extension for the positive energy in this formula. The zero-trace remainder has nonnegative energy and is orthogonal to the minimizer. In unit \(S^3\) surface probability normalization write the axial trace of \(G\) as \(\sum_{n\ge0}g_n U_n(z)\), \(U_n(\cos\theta)=\sin((n+1)\theta)/\sin\theta\). These are orthonormal for the axial weight \((2/\pi)\sqrt{1-z^2}\), and \(2zU_n=U_{n+1}+U_{n-1}\), with \(U_{-1}=0\). The minimizing quadratic form divided by \(|S|\) is tridiagonal, with diagonal \(D_n-1\) and off-diagonals \(-t/2\). Here \(D_n\) is the least interior energy divided by \(|S|\) for trace \(U_n\). The diagonalization of the interior energy follows by angular orthogonality on concentric spheres.
+
+We have \(D_n\ge n\) by dropping the potential and using the harmonic extension. Also \(0\le D_0\le t^2/4\) by the constant trial, with strict upper inequality for positive \(t\) since the constant fails the minimizing equation. For \(n=1,2\), \(D_n\ge n+t^2/(2n+5)\). Indeed use the positive radial supersolution
+\[
+ h(\rho)=\rho^n\exp(c\rho^2),\qquad c=t^2/(4n+10),\]
+\[
+ \frac{(-\partial_\rho^2-3\rho^{-1}\partial_\rho+n(n+2)\rho^{-2}+t^2)h}{h}
+ =t^2-(4n+8)c-4c^2\rho^2\ge0
+\]
+and \(h'(1)/h(1)=n+t^2/(2n+5)\). The substitution of \(h\) times the remaining quotient gives the claimed inequality by integration by parts.
+
+Complete the square in \(g_0\), whose diagonal is strictly negative. This costs one negative direction and adds \(t^2/[4(1-D_0)]\ge t^2/4\) to the diagonal at one. The tail \(n\ge4\) dominates \(2I\) since each off-diagonal is at most one in magnitude. Hence after eliminating this tail the remaining diagonal at three is at least \(2-t^2/8\ge3/2\). Next the remaining diagonal at two is at least \(1+t^2/9-t^2/6\ge7/9\). Finally the diagonal at one is at least
+\[
+ t^2\left(\tfrac17+\tfrac14-\tfrac9{28}\right)\ge0 .
+\]
+These estimates hold on every finite truncation and pass to smooth traces by the convergent energy expansion. This proves the index assertion and (A.1). 
+
+
+\section*{Appendix B. Fixed links and spatial mixing}
+The additional finite inequalities are verified by \texttt{pin55.py}.
+\subsection*{B.1. Statement}
+
+Use normalized Haar reference measures on the positive edges of a rectangular four-dimensional grid, with any mixture of free and periodic directions, all periods at least three. Take arbitrary fixed unit quaternions on \textbf{any subset of the edges}. Keep all elementary plaquettes and give them arbitrary real coefficients $|t_p|\le 11/20$ in the exponent $\sum_p t_p\,\operatorname{Re} U_p$, where the real part is half the defining matrix trace. Terms containing no free edge are constants. In particular one may prescribe the entire exterior of an arbitrary finite set of links in the infinite lattice.
+
+Let $D_i$ be the projection subtracting the conditional average over free edge $i$, and $L=\sum_i D_i$. Then
+\[
+ \operatorname{Var} f\le 100\sum_i\|D_i f\|_2^2
+ \quad\text{and}\quad
+ \operatorname{Var} f\le\frac{200}{3}\sum_i\mu|\nabla_i f|_{\rm HS}^2 .
+ \tag{B.1}
+\]
+The first bound holds for $L^2$ observables. The second uses the unnormalized Hilbert--Schmidt metric and smooth observables. Both are uniform in the fixed values and geometry.
+
+Join two distinct links if they belong to a common plaquette. In the graph of free links, for observables $f,g$ of finite disjoint supports $S,R$, write $d$ for their graph distance. We will prove
+\[
+ |\operatorname{Cov}(f,g)|
+ \le\big(1+100\sqrt{|S||R|}\big)e^{-.044d}
+          \sqrt{\operatorname{Var} f\operatorname{Var} g}.
+ \tag{B.2}
+\]
+In particular arbitrary external conditions give a common exponential bound for bounded observables near two edges. On the infinite lattice the Gibbs state is unique for each choice of the coefficients, with signed and inhomogeneous values allowed. No continuum scaling enters these assertions.
+
+\subsection*{B.2. A plaquette with fixed entries}
+
+Condition off one plaquette. With $m$ free variables its law is a product of linear tilts $e^{a_i\cdot x_i}dx_i$ times $\exp(t\operatorname{Re}(x_1\cdots x_m))$ up to normalization and fixed isometries. Indeed two distinct links occur together in at most one plaquette, and fixed unit factors can be absorbed into the adjacent variables. Each $\alpha_i=|a_i|$ is at most $5T_0$. The four-free-variable case is the main single-plaquette theorem. With one variable the local gap is one. With two it is at least $1-r$ for $r=.140$, by the norm bound on the sum of two one-coordinate projections. We give the three-variable case in detail.
+
+Use the notation of \S\S\,2,4,5 of the main paper. The correlation of two variables conditional on the third is bounded by $r$, since $r^2(1-r^2)>T_0^2/16$. The correlation of variable $i$ with the other two is at most $u=.141$, since $u^2(1-u^2)>T_0^2\cdot .256/4$. In particular $z_i\le T_0/(2\sqrt{1-u^2})<z=.278$.
+
+Put $A=1-2T_0\cdot .044=.9516$ and $B=.582$. For distinct $i,j,l$ the unconditional pair correlation $c_{ij}$ of $i,j$ is at most
+\[
+ z\,\alpha_l F((\alpha_l-T_0)_+)
+       \sqrt{F((\alpha_j-.541 T_0)_+)/A}.
+ \tag{B.3}
+\]
+Indeed integrate out $l$. Its tilted mean as a function of the retained direction $y$ is $F(|\alpha_l y+h|)(\alpha_l y+h)$ for $|h|\le T_0$. Its chord Lipschitz constant is at most $\alpha_l F((\alpha_l-T_0)_+)$ by the radial argument of \S\,5. The tilted trace estimate on link $j$ costs the square root in (B.3), and (5) of the main paper costs at most $z$.
+
+Uniformly $c_{ij}\le zB/(2\sqrt A)<g=.083$. We need the sharper row estimate
+\[
+ c_{ij}+c_{il}\le q_*:=.158.
+\]
+If $\min(\alpha_j,\alpha_l)\le2$, that amplitude as the omitted one contributes at most $2/4=.5$ in place of $B$. Use $z(B+.5)/(2\sqrt A)<.158$. Otherwise each retained square root in (B.3) is at most $.486$ since $F(2-.541 T_0)<.486^2 A$. Then $2zB\cdot.486<.158$. The last comparison of Bessel ratios uses ten series terms with positive tail as in the companion code. For arguments at most two the successive factors after term ten are at most $1/(11\cdot13)$, so the remaining bracket lies in $[1,1.01]$.
+
+Let $P_S$ project onto functions of the coordinates in $S$. Write a centered function as $f=A_0+B_0$ with $A_0=\sum_i h_i(x_i)$, each $h_i$ centered, and $B_0$ orthogonal to all singleton functions. The range defining $A_0$ is closed by the row bound. Put $\mathcal D(f)=\sum_{i=1}^3\|D_if\|^2$ in this plaquette. Each $P_{ij}B_0$ has conditional mean zero given either variable. Conditioning on the one shared variable bounds pairwise correlations of these three projections by $r$. By Cauchy--Schwarz,
+\[
+ \sum_{i<j}\|P_{ij}B_0\|^2\le(1+2r)\|B_0\|^2,\qquad
+ \mathcal D(B_0)-k\|B_0\|^2\ge H\|B_0\|^2,\quad H=3-k-(1+2r)=.885.
+\]
+
+For $A_0\ne0$ normalize $\sum_i\|h_i\|^2=1$. Write $q=\|A_0\|^2-1$, $v_i=P_{-i}h_i$, $V=\sum v_i$, $T=\sum\|v_i\|^2$. Then $|q|\le q_*$, $T\le u^2$. Also $\mathcal D(A_0)=1-T$, $\mathcal D(A_0,B_0)=-\langle V,B_0\rangle$ and $\langle V,A_0\rangle=T+q$. At fixed $x_l$ the residuals of $v_i,v_j$ have correlation at most $r$. Their means are $P_lh_i,P_lh_j$ and have norms at most $g\|h_i\|,g\|h_j\|$. Therefore
+\[
+ 2\langle v_i,v_j\rangle\le r(\|v_i\|^2+\|v_j\|^2)
+                +(1-r)g^2(\|h_i\|^2+\|h_j\|^2).
+\]
+Summing and subtracting the squared projection of $V$ on $A_0$ gives
+\[
+ |\langle V,B_0\rangle|^2\le X\|B_0\|^2,\qquad
+ X=(1+2r)T+2(1-r)g^2-(T+q)^2/(1+q).
+\]
+The determinant $[1-T-k(1+q)]H-X$ decreases in both variables. Indeed $2(T+q)/(1+q)<H+1+2r$ and $1-((1-T)/(1+q))^2<kH$, both checked at $T=u^2,q=q_*$. There the coefficient $1-T-k(1+q)$ equals $.013189$ and the determinant exceeds $.0016$. Completing the square gives $\mathcal D(f)\ge k\|f\|^2$, also immediate if $A_0=0$.
+
+In the full model set $L_p=\sum_{i\text{ free in }p}D_i$. The conditional gap gives $L_p^2\ge kL_p$. For distinct links in no common plaquette the projections commute and their product is positive. Thus, writing $m_i\le6$ for the number of incident plaquettes, we have
+\[
+ L^2\ge\sum_p L_p^2+\sum_i(1-m_i)D_i\ge [1-6(1-k)]L=.01 L .
+\]
+The strictly positive density makes constants the full kernel. The spectral theorem gives the first part of (B.1). The one-site spherical gap three of the main proof and the metric conversion give the second.
+
+\subsection*{B.3. A weighted energy estimate}
+
+For any two different edges $i,j$ sharing a plaquette we have
+\[
+ \langle D_if,D_jf\rangle\ge -r\|D_if\|\,\|D_jf\| .
+ \tag{B.4}
+\]
+Here is a proof on a fiber conditioned on all other variables. The pair has two-site maximal correlation at most $r$. Let $C$ take centered functions of $x_j$ to their conditional expectations given $x_i$, so $\|C\|\le r$. Write the centered fiber function as $a(x_i)+b(x_j)+h$, with $h$ orthogonal to all one-site functions. This is possible by the two-site bound. Then $D_if=a-C^*a+h$ and $D_jf=b-Cb+h$. The inner product is
+\[
+ \|h\|^2-\langle a,(I-CC^*)C b\rangle
+ =\|h\|^2-\langle (I-CC^*)^{1/2}a,\ C(I-C^*C)^{1/2}b\rangle .
+\]
+The intertwining identity follows by polynomial approximation. The norms of the two square-root factors acting on $a,b$ are the norms of $a-C^*a,b-Cb$. This proves the estimate on the fiber. Integrate and apply Cauchy--Schwarz. Real functions suffice, with real parts in the complex version.
+
+For centered $f$ supported in $S$ let $f_s=e^{-sL}f$ and set
+\[
+ w_i=e^{\theta\min\{d(i,S),d\}},\qquad
+ E(s)=\sum_i w_i^2\|D_i f_s\|^2,\qquad \theta=.09 .
+\]
+Here $d=d(S,R)$, and infinity can be replaced by any finite cap if the two supports are disconnected. The finite-volume generator is bounded. Differentiating the weighted energy and pairing terms gives the exact identity
+\[
+ -\frac12 E'(s)=\left\|\sum_i w_i D_i f_s\right\|^2
+      +\sum_{i<j}(w_i-w_j)^2\langle D_i f_s,D_j f_s\rangle .
+\]
+The terms for nonadjacent links in the second sum are nonnegative. For adjacent links use $(w_i-w_j)^2\le2(\cosh\theta-1)w_iw_j$ and (B.4). The graph degree is at most 18. Summing $2ab\le a^2+b^2$ gives
+\[
+ E(s)^{1/2}\le e^{vs}E(0)^{1/2},\qquad
+ 18r(\cosh(.09)-1)<v=.0103 .
+\]
+For example $\cosh(.09)-1\le(.09)^2/[2(1-(.09)^2/12)]$. Initially $E(0)^{1/2}\le\sqrt{|S|}\|f\|$.
+
+For centered $g$ supported on $R$ integrate the derivative of $\langle f_s,g\rangle$ up to $s_*=4.4d$. The integral is at most
+\[
+ \int_0^{s_*}e^{vs-\theta d}\sqrt{|S||R|}\|f\|\|g\|\,ds
+ \le v^{-1}e^{-(\theta-4.4v)d}\sqrt{|S||R|}\|f\|\|g\|.
+\]
+Here the derivative pairs only $D_i f_s,D_i g$ with $i\in R$. The remaining inner product is bounded by $e^{-.01s_*}\|f\|\|g\|$ by (B.1). Since $v^{-1}<100$ and $\theta-4.4v>.044$, this proves (B.2). Taking the cap to infinity proves zero covariance for disconnected supports.
+
+\subsection*{B.4. Consequences for arbitrary exterior conditions}
+
+On the full lattice let $S$ be a finite support of free links. For two exterior assignments differing only at link $j$ move $j$ on a unit-speed short arc of length at most $\pi$. For an observable $f$ of $S$ the derivative of its mean is its covariance with the derivative of the exponent. This score has supremum norm at most $6T_0$, and involves at most 18 free neighbours of $j$. Its graph distance from $S$ is at least $d_{\rm full}(S,j)-1$, using the full link graph. For overlap use ordinary Cauchy--Schwarz. Thus, for changes at any set $J$ of exterior links,
+\[
+ |\mu^\xi f-\mu^{\xi'} f|
+ \le 6\pi T_0\,\|f\|_\infty(1+100\sqrt{18|S|})
+         \sum_{j\in J} e^{-.044(d_{\rm full}(S,j)-1)} .
+ \tag{B.5}
+\]
+In a finite domain it suffices to include exterior changes in plaquettes meeting that domain. Successive single-edge changes preserve all estimates. The number of full-lattice links within distance $n$ of a fixed finite $S$ is at most $C|S|(1+n)^4$, by the bounded coordinate increments of each adjacency. Consequently the right side tends to zero exponentially as the nearest change recedes.
+
+Finite-volume limits exist along subsequences by compactness. The local specifications are continuous since all interactions are continuous and finite range with strictly positive densities, hence every such limit of expanding boxes satisfies the Gibbs equations. Two infinite-volume Gibbs states agree on each bounded local continuous observable by conditioning on successively larger boxes and applying (B.5). This gives uniqueness and convergence of every exhaustion with arbitrary boundary data. For periodic approximations the same conclusion holds when coefficients agree on each fixed window eventually. The uniform bounds pass to local observables by finite-window convergence, using the full graph distance. For (B.2) one extends from continuous local functions by density in the two finite marginal $L^2$ spaces. The same reasoning works when infinitely many prescribed links are kept fixed and the remaining volume is exhausted. These arguments concern fixed lattice spacing.
+
+\section*{Appendix C. Fundamental Wilson rectangles}
+This argument uses only spherical moments and applies without a smallness assumption on the purely spatial couplings.
+\subsection*{C.1. Bound and examples}
+
+Fix a coordinate called time in $\mathbb Z^d$ with $d\ge2$. On a free finite rectangular box or in \textbf{any} infinite-volume Gibbs state use the $SU(2)$ action with real quaternion coefficients $t_p$. Suppose $|t_p|\le T$ only for plaquettes using time. Write $\Delta=2(d-1)$ and $x=T/4$. Suppose for a number $a>1$ that
+\[
+ xa<3,\qquad C_a=x\left(a+a^{-1}-\frac{x}{3}
+                 +\frac{\Delta-2}{1+x/3}\right)<1 .
+ \tag{C.1}
+\]
+Then for a coordinate rectangle of spatial width $R\ge1$ and temporal length $H\ge1$ contained in the box,
+\[
+ \left|\mu\left[\tfrac12\operatorname{Tr}U_{\partial(R\times H)}\right]\right|
+       \le a^{-RH} .
+ \tag{C.2}
+\]
+There are no restrictions on the spatial plaquette coefficients other than finiteness. Every infinite-volume Gibbs state is covered irrespective of uniqueness. In the homogeneous isotropic case any coordinate in the rectangular plane may be taken as time. The table gives exact examples verified in \texttt{area.py}. Here $T$ is the upper bound in the $\beta_W$ convention.
+
+
+\begin{center}\small\begin{tabular}{lrr}\toprule
+$d$ & $T$ & $a$ \\
+\midrule
+4 & $1/2$ & $39/10$ \\
+4 & $27/50$ & $33/10$ \\
+4 & $11/20$ & $31/10$ \\
+4 & $69/100$ & $5/4$ \\
+3 & $21/20$ & $6/5$ \\
+\bottomrule\end{tabular}\end{center}
+
+\subsection*{C.2. A time layer as a twisted spin system}
+
+Condition on the spatial links. In a finite free box the temporal variables in distinct time layers are conditionally independent, since a temporal plaquette involves two temporal links in the same layer. In each layer the positive temporal links are unit spins $s_i\in S^3$, indexed by spatial vertices, with density proportional to
+\[
+ e^{\mathcal H},\qquad
+ \mathcal H=\sum_{\{i,j\}}\tau_{ij}s_i\cdot O_{ij}s_j,\qquad
+ 0\le \tau_{ij}\le T,\qquad O_{ji}=O_{ij}^{\mathsf T}.
+\]
+The pairs are nearest neighbours. Left and right multiplication by the two spatial links act as real orthogonal transformations in four dimensions. Absorb any sign into $O_{ij}$. In an infinite Gibbs state instead condition off a finite set of temporal variables, including the two sides of the loop within each relevant layer and a large spatial collar. The same factorization holds with additional pairs to fixed unit spins outside that collar. We will use only uniform bounds as its width grows.
+
+Let $i_0,b$ be the two spatial sites of the rectangle sides, with the coordinate of $b$ exceeding that of $i_0$ by $R$ in the chosen spatial direction. The layer estimate needed is
+\[
+ \left|\mathbb E[s_b\cdot A s_{i_0}]\right|\le a^{-R}
+ \tag{C.3}
+\]
+for every orthogonal $A$, with a vanishing uniform error in the collar case. Indeed for any quaternion $Q$ of unit norm, $s_{i_0}Q\bar s_b$ paired with any unit quaternion by the Euclidean dot product is a form of this type, by cyclic invariance of the real part. Thus $Q\mapsto\mathbb E[s_{i_0}Q\bar s_b]$ has norm at most $a^{-R}$. A rectangle is evaluated by starting with the top spatial product, wrapping it in successive such maps from top to bottom and taking the real part after multiplication by the bottom spatial product. Conditional independence yields (C.2) once (C.3) holds. For finite collars take their width to infinity at each fixed $R,H$.
+
+\subsection*{C.3. Dimension shifts at departures}
+
+For a nonnegative integer vector $n$ give each unfixed spin the reference law of the first four coordinates of a uniform unit vector in dimension $4+2n_i$. Write $Z_n$ for the resulting integral of $e^{\mathcal H}$. Then $Z_n\le Z_0$. Indeed condition on all other spins. The angular average of the exponential of a linear tilt is increasing in the radius by pairing antipodes. The projected radius decreases with dimension by coupling normalized Gaussian vectors. This comparison includes externally fixed neighbours.
+
+Write $\mathbb E_n$ for the reference expectation without the exponential tilt. The identity
+\[
+ \mathbb E_n[(s_i)_c F]=\frac1{4+2n_i}
+            \mathbb E_{n+\delta_i}[\partial_{i,c} F]
+ \tag{C.4}
+\]
+follows by pairing the displayed coordinate first in the spherical moment formula. In dimension $D$ the even moment of order $2k$ sums the pairwise contractions divided by $D(D+2)\cdots (D+2k-2)$, by polar decomposition of standard Gaussians. Odd moments vanish. Thus (C.4) holds for polynomials and for our exponentials by absolutely convergent series.
+
+Start at $i_0$ in (C.3) and apply (C.4) at the current spin, stopping at the first visit to the \textbf{entire spatial hyperplane} through $b$ normal to the chosen direction. Stop after $N$ steps in any event, taking the finite collar to contain every vertex up to distance $N$ from the two sides in the infinite-state argument. Before stopping, the current vertex differs from $b$. The only differentiated factor is $e^{\mathcal H}$, so each step from $i$ to $j$ inserts $O_{ij}$ in the orthogonal product, increases $n_i$ by one and contributes $\tau_{ij}/(4+2n_i)$ using the count before the increase. After stopping, the remaining integral divided by $Z_0$ has modulus at most $Z_n/Z_0\le1$, since projected spins have length at most one.
+
+For a path of length $l$ the product of step factors is at most
+\[
+ x^l(2/3)^{B},
+\]
+where $B$ counts immediate reversals \textbf{except} a reversal on the very last step. Indeed on each such return the next departure is from a previously departed site and costs at most $T/6$. Distinct reversals use distinct departures in the sequence. A first hit of the hyperplane cannot be an immediate reversal. An unfinished path at truncation therefore costs at most $3/2$ times the same expression with all reversals counted.
+
+\subsection*{C.4. A tilted walk bound}
+
+Use the $2(d-1)$ direction labels $j$ with increments $\sigma_j$ in the chosen spatial direction equal to $+1,-1$ or $0$. Give a path mass $x^l$ times $2/3$ for \textbf{every} reversal. Tilt it by $a$ to the power of its displacement in that direction. After a step with direction $i$, the next step in direction $j$ has tilted factor
+\[
+ x a^{\sigma_j}\left(1-\tfrac13{\bf1}_{j=-i}\right).
+\]
+The first step omits the reversal penalty. Use terminal weights
+\[
+ V_+=1,\qquad V_-=1-xa/3,\qquad V_{\rm transverse}=(1+x/3)^{-1}.
+\]
+They are positive and at most one. The weighted sum after the first step is at most $C_a$. At any later step from direction $i$ the summed outgoing factors times the new weights are at most
+\[
+ C_a-\frac{x}{3}a^{-\sigma_i}V_{-i}
+         \le V_i-(1-C_a)\le C_a V_i .
+\]
+The middle inequality is an equality for negative and transverse directions. Missing neighbours in a free box only decrease these positive sums.
+
+Start with mass one and hold stopped paths at their terminal weights. At each expansion the total tilted, weighted mass does not increase. The first hit of the hyperplane is necessarily a positive step, with weight one and tilt $a^R$. Therefore the unweighted path mass of all hits by time $N$ is at most $a^{-R}$. To bound the unfinished part, repeat the same calculation at $a=1$ with its corresponding weights. Since $C_1\le C_a<1$, the total absolute remainder is at most
+\[
+ \frac{3C_1^N}{2(1-x/3)} .
+\]
+This tends to zero uniformly in the link values outside the collar. Equations (C.3) and (C.2) follow. The proof establishes no weak-coupling or continuum conclusion.
+
+\subsection*{C.5. Stopping one plane early}
+
+Retain the hypotheses and notation of \S\S\,C.1--C.3, including arbitrary spatial plaquette coefficients and arbitrary infinite Gibbs states. We strengthen the bound by keeping the residual two-spin correlation at the stopping plane. The argument works for every $d\ge2$ with $\Delta=2(d-1)$ and $x=T/4$.
+
+\textbf{Result.} If $0\le T<4/(\Delta-1/3)$ there exists $a>1$ depending only on $T,d$ such that every rectangular Wilson loop in the stated plane satisfies
+\[
+ \left|\mu\left[\tfrac12\operatorname{Tr}U_{\partial(R\times H)}\right]\right|
+   \le a^{-RH},\qquad R,H\ge1 .
+\]
+In dimensions $2,3,4$ the open upper endpoints are $12/5,12/11,12/17$ respectively. The table gives exact choices of $a$ with parameters for the proof below. All displayed decimal inputs are rationals. The checks in \texttt{area\_ext.py} use exact arithmetic.
+
+
+\begin{center}\small\begin{tabular}{lrrrr}\toprule
+$d$ & $T$ & $a$ & $m$ & $K$ \\
+\midrule
+4 & .50 & 3.985 & .75 & 8 \\
+4 & .54 & 3.365 & .75 & 8 \\
+4 & .55 & 3.222 & .75 & 8 \\
+4 & .69 & 1.417 & .75 & 1 \\
+4 & .70 & 1.235 & .75 & 0 \\
+4 & .705 & 1.085 & .75 & 0 \\
+4 & .7058 & 1.025 & .75 & 0 \\
+3 & 1.05 & 1.432 & .705 & 1 \\
+2 & 2.395 & 1.054 & .75 & 0 \\
+\bottomrule\end{tabular}\end{center}
+
+\textbf{A uniform terminal estimate.}
+
+Use the projected spin law and the shifts $n$ of (C.4). For unfixed sites $z,b$ let $L_n(z,b)$ be the supremum over orthogonal $A$ of
+\[
+ Z_0^{-1}\left|\mathbb E_n[(s_b\cdot A s_z)e^{\mathcal H}]\right|.
+\]
+Here $\mathbb E_n$ is the product reference expectation, without tilt. We always have $L_n\le1$ by $Z_n\le Z_0$.
+
+Choose $0<m<1$ with $3m\ge \Delta T(1-m^2)$. In the normalized Gibbs law for any shifts, condition on all but one spin. Before projection, the conditional spin lies on the unit sphere in $D=4+2n_i$ dimensions with density proportional to $e^{u w}$, where $w$ is its axial coordinate and the field length satisfies $0\le u\le \Delta T$. By symmetry its mean is axial with length $r=\mathbb E w\ge0$. Spherical integration by parts with $\Delta_S w=-(D-1)w$ and $|\nabla_S w|^2=1-w^2$ gives
+\[
+ 3r\le (D-1)r=u\,\mathbb E(1-w^2)\le \Delta T(1-r^2).
+\]
+Consequently $r\le m$, also after projection. This proves $L_n(z,b)\le m$ whenever $z\ne b$, by conditioning at $b$ and then using $Z_n/Z_0\le1$. If their lattice distance is at least two, the two spins are conditionally independent given the rest, so $L_n(z,b)\le m^2$.
+
+The basic version uses $p_0=m$. A short optional refinement uses $q_0=r_0=m^2$ and the recursion
+\[
+\begin{aligned}
+ r_{k+1}&=\min\{m^2,x\Delta q_k\},\\
+ q_{k+1}&=\max\{r_{k+1},\min\{m^2,x(2p_k+(\Delta-2)r_k)\}\},\\
+ p_{k+1}&=\max\{q_{k+1},\min\{m,x(1+(\Delta-1)q_k)\}\}.
+\end{aligned}
+\]
+These bound $L_n$ uniformly at graph distances at least three, two and one respectively, provided every site within $k+1$ steps of $z$ in the layer is unfixed. Indeed, from $z\ne b$ one (C.4) step gives $L_n(z,b)\le x\sum_{y\sim z}L_{n+\delta_z}(y,b)$. At distance exactly two, at most two neighbours have distance one and the others have distance three. At distance one, one neighbour is $b$ and the others have distance two. At distance at least three all neighbours have distance at least two. This proves the recursion by induction since $p_k\ge q_k\ge r_k$. Missing neighbours at a free face only decrease the sums. In the collar argument allow $K$ extra steps for this refinement.
+
+\textbf{Improved direction weights.}
+
+For $a\ge1$ with $xa<3$ define
+\[
+ V_i(a)=\frac{1-x a^{-\sigma_i}/3}{1-x^2/9},\qquad
+ C(a)=\frac{x(a+a^{-1}+\Delta-2-\Delta x/3)}{1-x^2/9}.
+\]
+Here $\sigma_i$ is $1,-1$ or $0$ according to the displacement along the chosen spatial coordinate. All weights are positive and at most one, with
+\[
+ V_i(a)+\frac{x}{3}a^{-\sigma_i} V_{-i}(a)=1,\qquad
+ \sum_j x a^{\sigma_j}V_j(a)= C(a).
+\]
+Suppose
+\[
+ a>1,\qquad xa<3,\qquad C(a)<1,\qquad a p_K\le V_+(a). \tag{C.5}
+\]
+For the tilted walk of \S\,C.4, the first weighted step has mass at most $C(a)$. From direction $i$ each further expansion has outgoing weighted sum at most
+\[
+ C(a)-\frac{x}{3}a^{-\sigma_i} V_{-i}(a)
+   =V_i(a)-(1-C(a))\le C(a)V_i(a).
+\]
+
+For $R\ge2$ stop at the first visit to the spatial plane of displacement $R-1$ from the starting point. In particular the target $b$ has not been visited. Each hit ends in a positive step, which cannot be a reversal. As in \S\,C.3, earlier reversals cost $2/3$ each at the next departure. Holding stopped paths at their terminal weights bounds their total untilted mass by $a^{1-R}/V_+(a)$. By the preceding uniform terminal estimate, their terminal integrals contribute at most a further factor $p_K$. For $R=1$ apply the same estimate directly at the starting point. In both cases the estimate for all completed paths is at most $a^{-R}$ by (C.5).
+
+At a truncation of $N$ steps the unfinished part is bounded as before by
+\[
+ \frac{3 C(1)^N}{2V_+(1)},\qquad
+ C(1)=\frac{\Delta x}{1+x/3}\le C(a)<1,\qquad V_+(1)=\frac{1}{1+x/3}.
+\]
+Indeed all weights agree at $a=1$, and the last unfinished step alone may lack the reversal discount. In an infinite-volume state use a collar containing balls of radius $N+K+1$ about both sides in every relevant time layer. The remainder tends uniformly to zero as $N$ grows, yielding (C.3) and hence the claimed area law by the conditional layer product of \S\,C.2.
+
+Finally $x<1/(\Delta-1/3)$ implies $C(1)<1$ and $x<3/5$ for \textbf{all} $\Delta\ge2$. Also $\Delta T<4\Delta/(\Delta-1/3)\le24/5$. Thus $m=3/4$ works since $(24/5)(1-m^2)=21/10<9/4=3m$, and $V_+(1)>5/6>m$. With $K=0$ each inequality of (C.5) other than $a>1$ holds strictly at $a=1$. Continuity gives a suitable $a>1$. This also covers the two-dimensional case.
+
+
+\subsection*{C.6. Periodic boxes}
+
+Allow any combination of periodic and free directions on a finite rectangular grid, with each period at least three. Require that the temporal side uses distinct layers, so $H$ is at most the temporal period if time is periodic. When the chosen spatial direction is periodic of length $L$, use $1\le R\le L/2$ and put $K=L-R$. The following table gives bounds $b_0^{-RH}$ for the rectangular loop.
+
+
+\begin{center}\small\begin{tabular}{lrrrrr}\toprule
+$d$ & $T$ & Tilt $a$ & Shift $e$ & $M$ & Periodic base $b_0$ \\
+\midrule
+4 & $.50$ & $3.9$ & $0$ & $1$ & $2.7$ \\
+4 & $.54$ & $3.3$ & $0$ & $1$ & $2.3$ \\
+4 & $.55$ & $3.1$ & $0$ & $1$ & $2.2$ \\
+4 & $.69$ & $1.36$ & $1$ & $.702$ & $1.17$ \\
+4 & $.70$ & $1.23$ & $1$ & $.705$ & $1.12$ \\
+4 & $.705$ & $1.08$ & $1$ & $.707$ & $1.05$ \\
+4 & $.7058$ & $1.025$ & $1$ & $.707$ & $1.017$ \\
+3 & $1.05$ & $1.32$ & $1$ & $.705$ & $1.15$ \\
+2 & $2.395$ & $1.054$ & $1$ & $.75$ & $1.01$ \\
+\bottomrule\end{tabular}\end{center}
+
+Lift the displacement of the walk in the chosen spatial direction to the integers. For the unshifted rows use the weights of \S\,C.4, putting $C=C_a$, $p=1$ and $q=1-xa/3$. For the shifted rows use
+\[
+ C=\frac{x(a+a^{-1}+\Delta-2-\Delta x/3)}{1-x^2/9},
+ \qquad p=\frac{1-x/(3a)}{1-x^2/9},
+ \qquad q=\frac{1-xa/3}{1-x^2/9}.
+\]
+Here $p,q$ are the positive and negative direction weights. For the shifted rows we use only the uniform conditional mean bound $M$ from $3M\ge\Delta T(1-M^2)$. No estimate requiring infinite-lattice geometry is used.
+
+If $R=e=1$, the one-layer correlation is at most $M\le b_0^{-1}$ by conditioning on one of the two distinct sites. Otherwise put $r=R-e$, $k=K-e$, both positive. Stop on first hitting $r$ or $-k$. Every visit to $b$ must first reach one of those levels. The shifted exits still occur at sites different from $b$. All departure counts are kept on the original lattice, so immediate reversals retain their penalties. On a shifted exit apply the conditional mean bound $M$ to the remaining correlation.
+
+Combine the tilt and its reflection with weights $a^k/(a^r+a^k)$ and $a^r/(a^r+a^k)$. The first hit of $r$ has positive last step and the first hit of $-k$ has negative last step. In either case the combined terminal multiplier is $(p a^{r+k}+q)/(a^r+a^k)$. After the first step the total weighted mass is at most $C$, including paths already stopped in that step. This bound persists at every subsequent step. Let the truncation length tend to infinity as before to obtain
+\[
+ \left|\mathbb E[s_b\cdot A s_{i_0}]\right|
+ \le C M\,\frac{a^{-r}+a^{-k}}{p+q a^{-r-k}} .
+ \tag{C.6}
+\]
+The right side decreases with $K$ since $(a^{-r}+z)/(p+q a^{-r}z)$ increases with $z$ when $0<q\le p$. For $R=1$ and $e=0$ check $K=2$, the smallest possible value. For $R\ge2$ take $K=R$, giving $2CM/(p a^r+q a^{-r})$. The program \texttt{area\_periodic.py} checks $2CM b_0^R\le p a^r+q a^{-r}$ for $2\le R\le200$, and $2CM b_0^{200}\le p a^{200-e}$. Since $b_0<a$, the latter bound propagates to all larger $R$. For a free spatial direction the same upper bounds follow by stopping only at $r$, with the unreflected terminal multiplier $p a^r$ in place of the two-sided multiplier. Multiplying over the distinct temporal layers proves the claim.
+
+The entire open interval $0\le T<4/(\Delta-1/3)$ admits some periodic base $b_0>1$. At $T=0$ each temporal link is independent Haar. Otherwise take $e=1$, $M=3/4$ and $a>1$ close enough to one that $C<1$ and $p+q>2CM$, since at $a=1$ both weights exceed $5/6$. For $R\ge2$ the expression $p a^{R-1}+q a^{1-R}$ is at least $p+q$ by $p\ge q$. Thus each ratio
+\[
+ \frac1R\log\frac{p a^{R-1}+q a^{1-R}}{2CM}
+\]
+is positive and these ratios converge to $\log a>0$. Their infimum is positive. Take $\log b_0$ no larger than that infimum and $-\log M$. This choice is independent of all periods and of the spatial couplings.
+\begin{thebibliography}{9}
+\bibitem{SZZ}
+H. Shen, R. Zhu and X. Zhu.
+A stochastic analysis approach to lattice Yang--Mills at strong coupling.
+\emph{Communications in Mathematical Physics} \textbf{400} (2023), 805--851.
+\href{https://arxiv.org/abs/2204.12737}{arXiv:2204.12737}.
+\bibitem{Sonny}
+Sonny.
+\emph{gcy-p67-ym-su3-07230-v1}. Strong-coupling and unrestricted Langevin gap estimates.
+GoCheckYourself, gcy-p67, v1.0.0 (27 November 2026), Theorem 3.
+\href{https://doi.org/10.5281/zenodo.24592592}{doi:10.5281/zenodo.24592592}.
+\bibitem{DF}
+B. Durhuus and J. Fr\"ohlich.
+A connection between \(\nu\)-dimensional Yang--Mills theory and \((\nu-1)\)-dimensional, non-linear \(\sigma\)-models.
+\emph{Communications in Mathematical Physics} \textbf{75} (1980), 103--151.
+\href{https://doi.org/10.1007/BF01222514}{doi:10.1007/BF01222514}.
+\bibitem{CNS}
+S. Cao, R. Nissim and S. Sheffield.
+Dynamical approach to area law for lattice Yang--Mills.
+\href{https://arxiv.org/abs/2509.04688v2}{arXiv:2509.04688v2} (2025).
+\end{thebibliography}
+
+\end{document}

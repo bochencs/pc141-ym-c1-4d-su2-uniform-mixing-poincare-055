@@ -1,0 +1,5 @@
+one: R, aU, slope error, residual, half range 0.54055039 0.58194763 0.04392898 0.03241659 0.04202002
+m 2 hessian, slope error, residual [0.25448342, 0.02558894, 0.02501921] [(172, 0, 9), (239, 39, 9), (239, 39, 9)]
+m 3 hessian, slope error, residual [0.25500089, 0.01159862, 0.0141038] [(159, 0, 5), (159, 23, 5), (159, 23, 5)]
+matrix N 24 k 167/200 slack 1/100000 total 17550 fail 0
+verified endpoint 11/20 global gap 1/100 Poincare 200/3
